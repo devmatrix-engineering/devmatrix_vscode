@@ -60,7 +60,11 @@ visit the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items
   toggling.
 
 ### Validation
-- **On save or on demand**: the spec is checked against the DMX grammar.
+- **On demand** (**DevMatrix: Validate Spec**, or Validate all): DevMatrix
+  validates the spec; a text already validated, with nothing it depends on
+  changed, gets that answer without running again.
+- **On open and save**: the last answer for that text is shown, and said to be
+  not current when something it depends on has changed; nothing is run.
 - **As you type** (optional): the DevMatrix backend runs its semantic checks
   and the results appear in the Problems panel.
 
@@ -81,6 +85,16 @@ visit the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items
 - Download the code of a build that ended (the download button on the build):
   the archive is checked against the size and checksum DevMatrix declares and
   unzipped into the extension's own storage folder, outside your workspace.
+- Run QA on DevMatrix (the cloud button on an ended build, or the
+  notification when a build ends with its tests not run yet): DevMatrix runs
+  UTS, Load and your app's own test suite on its servers, against the
+  application's QA sessions of the week. The status bar shows the run while
+  it runs, then its grade; the build output lists every test that did not
+  pass, by name, with how it did not pass. With no session left this week, the
+  extension says when the sessions reset and shows the QA packs your plan can
+  add, at DevMatrix's prices, with a link to **Plan & usage** on the web and
+  the option to run the tests on this machine instead. Nothing is bought from
+  the editor.
 - Run a downloaded build's tests on this machine (the beaker button on the
   build): **this runs the downloaded build's code on your computer.** For each
   module DevMatrix offers, the extension runs the build's own test runner (a
@@ -221,7 +235,7 @@ lists your platforms to find the one named; they send nothing else.
 ### When data is sent
 
 When you act: signing in, browsing or opening your platforms, specs and
-wikis, validating, saving, uploading, starting a compilation, downloading a build's code, asking which modules of a build can run on this machine, uploading a module's test results, and, if you leave it on, validating as
+wikis, opening a spec (its last validation is read), validating, saving, uploading, starting a compilation, downloading a build's code, asking which modules of a build can run on this machine, uploading a module's test results, and, if you leave it on, validating as
 you type (`devmatrix.deepValidate.enabled`).
 
 And automatically in the background, while you are signed in, to show changes
@@ -233,6 +247,8 @@ made elsewhere (in the Workshop, or by an assistant connected to DevMatrix):
   spec opened from DevMatrix asks for that spec;
 - it keeps a live connection to DevMatrix that receives status changes of
   your specs, and reopens it every 5 seconds if it drops;
+- while a QA run you started in this window runs, it asks for that run every
+  10 seconds, until the run ends;
 - while a compilation you started in this window runs, it asks for that
   compilation every 10 seconds, and each time for the phase it is in, until
   the compilation ends, unless the compilation's live subscription has been
@@ -255,8 +271,8 @@ nothing.
 | Your sign-in token, in the request header | Every request after you sign in, and to renew the sign-in | To authenticate you |
 | Your current OAuth access token, in the socket handshake auth payload, and the served compiler run id | When following a compilation and on each reconnect | To receive only the live events that this connection may read; no token is put in the URL |
 | The extension's version, your editor's name and version, your operating system (for example `win32`) and, in a remote window, the kind of remote (for example `wsl`) | Once, when you sign in | To name this editor and machine in **Settings → VS Code** on DevMatrix, so you can tell your signed-in editors apart and sign one out |
-| The text of the spec you are editing | When you validate, save, or type with as-you-type validation on | To validate and store it |
-| The id of a spec opened from DevMatrix | When you validate it | To validate it together with its platform |
+| The text of the spec you are editing | When you open, validate or save it, or type with as-you-type validation on | To show its last validation, to validate and to store it |
+| The id of a spec opened from DevMatrix | When you open, validate or save it | To validate it together with its platform |
 | The id of the platform you compile, and a random identifier of that start | When you start a compilation | To start it once, even if the request has to be sent again |
 | Requests for the state of a compilation you started | On live progress, every 30 seconds while subscribed, or every 10 seconds during polling, as described above | To show its progress and its authoritative result |
 | Requests for the phase of a compilation you started | With each request for its state while it runs, as described above | To show the phase it is in |
